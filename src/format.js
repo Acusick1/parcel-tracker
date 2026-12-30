@@ -6,6 +6,7 @@ const LABELS = {
   awaiting_redelivery: 'Awaiting redelivery',
   delivered: 'Delivered',
   returned: 'Returned to sender',
+  stalled: 'Stalled',
 };
 
 export function formatTime(date) {
