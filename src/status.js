@@ -11,8 +11,13 @@ const STATUS_BY_TYPE = {
 // Once a parcel reaches one of these, later scans are noise.
 const FINAL = new Set(['delivered', 'returned']);
 
-/** Work out the status from a parcel's history (oldest first). */
-export function deliveryStatus(history) {
+// A parcel with no scan for this long is stalled.
+export const STALLED_AFTER_MS = 120 * 60 * 60 * 1000;
+
+/**
+ * Work out the status from a parcel's history (oldest first), as of `now`.
+ */
+export function deliveryStatus(history, now = new Date()) {
   if (history.length === 0) {
     return { status: 'unknown', depot: null, since: null, attempts: 0 };
   }
@@ -21,8 +26,10 @@ export function deliveryStatus(history) {
   const latest = final ?? history[history.length - 1];
   const attempts = history.filter((scan) => scan.type === 'delivery_failed').length;
 
+  const stalled = now - latest.at >= STALLED_AFTER_MS;
+
   return {
-    status: STATUS_BY_TYPE[latest.type],
+    status: stalled ? 'stalled' : STATUS_BY_TYPE[latest.type],
     depot: latest.depot,
     since: latest.at,
     attempts,
