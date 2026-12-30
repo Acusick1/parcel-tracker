@@ -26,7 +26,7 @@ export function deliveryStatus(history, now = new Date()) {
   const latest = final ?? history[history.length - 1];
   const attempts = history.filter((scan) => scan.type === 'delivery_failed').length;
 
-  const stalled = now - latest.at >= STALLED_AFTER_MS;
+  const stalled = !final && now - latest.at >= STALLED_AFTER_MS;
 
   return {
     status: stalled ? 'stalled' : STATUS_BY_TYPE[latest.type],

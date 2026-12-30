@@ -44,3 +44,30 @@ test('no scan for 5 days (120 hours) is stalled', () => {
   );
   assert.equal(result.status, 'stalled');
 });
+
+test('a stalled parcel keeps the depot and time of its last scan', () => {
+  const result = deliveryStatus(
+    [
+      scan('collected', '2026-11-30T09:00:00Z', 'Northgate'),
+      scan('arrived', '2026-12-01T09:00:00Z', 'Millbrook hub'),
+    ],
+    new Date('2026-12-08T09:00:00Z'),
+  );
+  assert.equal(result.status, 'stalled');
+  assert.equal(result.depot, 'Millbrook hub');
+  assert.deepEqual(result.since, new Date('2026-12-01T09:00:00Z'));
+});
+
+test('just under 5 days keeps its normal status', () => {
+  const result = deliveryStatus(
+    [scan('arrived', '2026-12-01T09:00:00Z', 'Millbrook hub')],
+    new Date('2026-12-06T08:59:59Z'),
+  );
+  assert.equal(result.status, 'at_depot');
+});
+
+test('delivered and returned parcels are never stalled', () => {
+  const longAfter = new Date('2027-01-31T00:00:00Z');
+  assert.equal(deliveryStatus([scan('delivered', '2026-12-01T09:00:00Z')], longAfter).status, 'delivered');
+  assert.equal(deliveryStatus([scan('returned', '2026-12-01T09:00:00Z')], longAfter).status, 'returned');
+});
