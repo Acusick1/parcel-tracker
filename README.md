@@ -11,6 +11,10 @@ parcel is up to.
 The first form prints one line per parcel. The second prints the scan history for
 a single parcel.
 
+A parcel that has not been scanned for 5 days (120 hours) is shown as "Stalled",
+with the depot and time of its last scan. Delivered and returned parcels are never
+stalled.
+
 ## Input
 
 A JSON array of `{ "parcel", "type", "depot", "at" }` objects. `type` is one of
