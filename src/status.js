@@ -12,7 +12,7 @@ const STATUS_BY_TYPE = {
 const FINAL = new Set(['delivered', 'returned']);
 
 // A parcel with no scan for this long is stalled.
-export const STALLED_AFTER_MS = 120 * 60 * 60 * 1000;
+const STALLED_AFTER_MS = 120 * 60 * 60 * 1000;
 
 /**
  * Work out the status from a parcel's history (oldest first), as of `now`.
